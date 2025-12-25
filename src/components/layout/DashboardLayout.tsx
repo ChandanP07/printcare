@@ -1,7 +1,7 @@
 // components/layout/DashboardLayout.tsx
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState ,useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { 
   Home, 
@@ -24,11 +24,17 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 interface DashboardLayoutProps {
-  children: React.ReactNode
-  currentDate?: string // Add this prop
+  children: React.ReactNode;
+  currentDate?: string; 
 }
 
-const navigation = [
+interface NavigationItem {
+  name: string
+  href: string
+  icon: any
+}
+
+const navigation: NavigationItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Admin', href: '/dashboard/admin', icon: Settings },
   { name: 'MIS Reports', href: '/dashboard/mis', icon: BarChart3 },
@@ -43,41 +49,26 @@ const navigation = [
   { name: 'Pending Work', href: '/dashboard/pending', icon: Clock },
 ]
 
-export default function DashboardLayout({ children, currentDate }: DashboardLayoutProps) {
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [clientDate, setClientDate] = useState(currentDate || '')
   const { data: session } = useSession()
   const pathname = usePathname()
 
+  const [currentDate, setCurrentDate] = useState('')
+
   useEffect(() => {
-    // Update the date on the client side to ensure consistency
-    if (!currentDate) {
-      // If no server date provided, format on client
-      setClientDate(
-        new Date().toLocaleDateString('en-IN', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        })
-      )
-    } else {
-      // Use the server date initially, then update on client if needed
-      setClientDate(currentDate)
-      
-      // Optional: Update to client's exact time if needed
-      const clientFormattedDate = new Date().toLocaleDateString('en-IN', {
+    // This only runs on the client side
+    setCurrentDate(
+      new Date().toLocaleDateString('en-IN', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
         day: 'numeric'
       })
-      
-      if (clientFormattedDate !== currentDate) {
-        setClientDate(clientFormattedDate)
-      }
-    }
-  }, [currentDate])
+    )
+  }, [])
+
+
 
   const handleLogout = async () => {
     await signOut({ callbackUrl: '/login' })
@@ -127,7 +118,7 @@ export default function DashboardLayout({ children, currentDate }: DashboardLayo
               <div className="flex items-center justify-between">
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">
-                    Welcome back, {session?.user?.username}!
+                    Welcome back, {session?.user?.username || 'User'}!
                   </h1>
                   <p className="text-gray-600">
                     Last login: {session?.user?.lastLogin ? new Date(session.user.lastLogin).toLocaleString() : 'First time'}
@@ -135,9 +126,12 @@ export default function DashboardLayout({ children, currentDate }: DashboardLayo
                 </div>
                 <div className="flex items-center space-x-4">
                   <div className="text-sm text-gray-500">
-                    {clientDate || (
-                      <span className="inline-block h-4 w-40 bg-gray-200 animate-pulse rounded"></span>
-                    )}
+                    {new Date().toLocaleDateString('en-IN', {
+                      weekday: 'long',
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })}
                   </div>
                   <button
                     onClick={handleLogout}
@@ -161,15 +155,17 @@ export default function DashboardLayout({ children, currentDate }: DashboardLayo
   )
 }
 
+interface SidebarContentProps {
+  navigation: NavigationItem[]
+  pathname: string
+  onLogout: () => void
+}
+
 function SidebarContent({ 
   navigation, 
   pathname, 
   onLogout 
-}: { 
-  navigation: typeof navigation
-  pathname: string
-  onLogout: () => void 
-}) {
+}: SidebarContentProps) {
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-white border-r border-gray-200">
       <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
@@ -177,7 +173,7 @@ function SidebarContent({
           <h1 className="text-xl font-bold text-indigo-600">PrintCare</h1>
         </div>
         <nav className="mt-8 flex-1 px-2 space-y-1">
-          {navigation.map((item) => {
+          {navigation.map((item: NavigationItem) => {
             const Icon = item.icon
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
             

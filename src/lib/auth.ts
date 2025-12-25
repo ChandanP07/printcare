@@ -73,6 +73,8 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role
+        token.username = user.username
+        token.lastLogin = user.lastLogin
       }
       return token
     },
@@ -83,6 +85,8 @@ export const authOptions: NextAuthOptions = {
           ...session.user,
           id: token.sub as string,
           role: token.role as string,
+          username: token.username as string,
+          lastLogin: token.lastLogin as string,
         }
       }
     }
@@ -107,15 +111,19 @@ export const authOptions: NextAuthOptions = {
   }
 }
 
-// Types for NextAuth
+// Extended types for NextAuth
 declare module 'next-auth' {
   interface User {
     role: string
+    username: string
+    lastLogin?: string
   }
   interface Session {
     user: User & {
       id: string
       role: string
+      username: string
+      lastLogin?: string
     }
   }
 }
@@ -123,5 +131,7 @@ declare module 'next-auth' {
 declare module 'next-auth/jwt' {
   interface JWT {
     role: string
+    username: string
+    lastLogin?: string
   }
 }

@@ -15,6 +15,8 @@ import {
 import { EditLoginIdComponent } from '@/components/admin/EditLoginIdComponent'
 import { SetPasswordComponent } from '@/components/admin/SetPasswordComponent'
 import { DropUserComponent } from '@/components/admin/DropUserComponent'
+import { EditCityComponent } from '@/components/admin/EditCityComponent'
+import { ResendCredentialsComponent } from '@/components/admin/ResendCredentialsComponent'
 
 const adminModules = [
   {
@@ -543,29 +545,5 @@ function NewCityComponent() {
         </button>
       </div>
     </form>
-  )
-}
-
-// Edit City Component
-function EditCityComponent() {
-  return (
-    <div className="space-y-6">
-      <div className="text-center text-gray-500">
-        Edit City/State functionality will be implemented here.
-        This will show existing cities/states and allow editing them.
-      </div>
-    </div>
-  )
-}
-
-// Resend Credentials Component
-function ResendCredentialsComponent() {
-  return (
-    <div className="space-y-6">
-      <div className="text-center text-gray-500">
-        Resend Credentials functionality will be implemented here.
-        This will allow resending login information to users via email.
-      </div>
-    </div>
   )
 }

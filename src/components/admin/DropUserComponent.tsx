@@ -169,7 +169,7 @@ export function DropUserComponent() {
                       <div className="flex items-center space-x-2">
                         <p className="font-medium">{user.username}</p>
                         {!canDeleteUser(user) && (
-                          <Shield className="h-4 w-4 text-amber-500" title="Protected account" />
+                          <Shield className="h-4 w-4 text-amber-500"/>
                         )}
                       </div>
                       <p className="text-sm text-gray-600">{user.email}</p>

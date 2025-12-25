@@ -97,7 +97,7 @@ export default async function DashboardPage() {
     },
     {
       name: 'Monthly Revenue',
-      value: `₹${monthlyRevenue._sum.totalAmount?.toLocaleString('en-IN') || '0'}`,
+      value: `₹${monthlyRevenue._sum.totalAmount?.toLocaleString() || '0'}`,
       color: 'bg-emerald-500',
       href: '/dashboard/billing'
     },

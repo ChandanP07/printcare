@@ -1,26 +1,8 @@
-// app/api/admin/cities/route.ts
+// app/api/admin/cities/route.ts (Updated version)
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-
-// First, let's add the City model to our schema (this would go in schema.prisma)
-/*
-model City {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  state     String
-  country   String   @default("India")
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  // Relations
-  clients   Client[]
-  
-  @@map("cities")
-}
-*/
 
 // GET - Fetch all cities
 export async function GET(request: NextRequest) {
@@ -31,24 +13,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // For now, return a mock response since we don't have the City table yet
-    // In production, this would be:
-    // const cities = await prisma.city.findMany({
-    //   orderBy: [{ state: 'asc' }, { name: 'asc' }]
-    // })
+    const cities = await prisma.city.findMany({
+      orderBy: [
+        { state: 'asc' },
+        { name: 'asc' }
+      ]
+    })
 
-    const mockCities = [
-      { id: '1', name: 'Mumbai', state: 'Maharashtra', country: 'India', isActive: true },
-      { id: '2', name: 'Pune', state: 'Maharashtra', country: 'India', isActive: true },
-      { id: '3', name: 'Andheri', state: 'Maharashtra', country: 'India', isActive: true },
-      { id: '4', name: 'Delhi', state: 'Delhi', country: 'India', isActive: true },
-      { id: '5', name: 'Bangalore', state: 'Karnataka', country: 'India', isActive: true },
-      { id: '6', name: 'Chennai', state: 'Tamil Nadu', country: 'India', isActive: true },
-      { id: '7', name: 'Hyderabad', state: 'Telangana', country: 'India', isActive: true },
-      { id: '8', name: 'Kolkata', state: 'West Bengal', country: 'India', isActive: true }
-    ]
-
-    return NextResponse.json({ cities: mockCities })
+    return NextResponse.json({ cities })
   } catch (error) {
     console.error('Error fetching cities:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -74,17 +46,30 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // For now, return a mock response
-    // In production, this would create the city in the database
-    const newCity = {
-      id: Date.now().toString(),
-      name: name.trim(),
-      state: state.trim(),
-      country: country.trim(),
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date()
+    // Check if city already exists
+    const existingCity = await prisma.city.findFirst({
+      where: {
+        name: name.trim(),
+        state: state.trim(),
+        country: country.trim()
+      }
+    })
+
+    if (existingCity) {
+      return NextResponse.json(
+        { error: 'City already exists' },
+        { status: 400 }
+      )
     }
+
+    const newCity = await prisma.city.create({
+      data: {
+        name: name.trim(),
+        state: state.trim(),
+        country: country.trim(),
+        isActive: true
+      }
+    })
 
     // Log the action
     await prisma.auditLog.create({
@@ -127,15 +112,25 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'City ID is required' }, { status: 400 })
     }
 
-    // For now, return a mock response
-    const updatedCity = {
-      id,
-      name: name?.trim(),
-      state: state?.trim(),
-      country: country?.trim() || 'India',
-      isActive: isActive !== undefined ? isActive : true,
-      updatedAt: new Date()
+    // Get current city for audit log
+    const currentCity = await prisma.city.findUnique({
+      where: { id }
+    })
+
+    if (!currentCity) {
+      return NextResponse.json({ error: 'City not found' }, { status: 404 })
     }
+
+    const updatedCity = await prisma.city.update({
+      where: { id },
+      data: {
+        name: name?.trim() || currentCity.name,
+        state: state?.trim() || currentCity.state,
+        country: country?.trim() || currentCity.country,
+        isActive: isActive !== undefined ? isActive : currentCity.isActive,
+        updatedAt: new Date()
+      }
+    })
 
     // Log the action
     await prisma.auditLog.create({
@@ -144,6 +139,12 @@ export async function PUT(request: NextRequest) {
         action: 'UPDATE_CITY',
         table: 'cities',
         recordId: id,
+        oldValues: {
+          name: currentCity.name,
+          state: currentCity.state,
+          country: currentCity.country,
+          isActive: currentCity.isActive
+        },
         newValues: {
           name: updatedCity.name,
           state: updatedCity.state,
@@ -181,7 +182,7 @@ export async function DELETE(request: NextRequest) {
 
     // Check if city is being used by any clients
     const clientCount = await prisma.client.count({
-      where: { city: cityId }
+      where: { cityId: cityId }
     })
 
     if (clientCount > 0) {
@@ -191,6 +192,19 @@ export async function DELETE(request: NextRequest) {
       )
     }
 
+    // Get city data for audit log
+    const cityToDelete = await prisma.city.findUnique({
+      where: { id: cityId }
+    })
+
+    if (!cityToDelete) {
+      return NextResponse.json({ error: 'City not found' }, { status: 404 })
+    }
+
+    await prisma.city.delete({
+      where: { id: cityId }
+    })
+
     // Log the action
     await prisma.auditLog.create({
       data: {
@@ -199,7 +213,9 @@ export async function DELETE(request: NextRequest) {
         table: 'cities',
         recordId: cityId,
         oldValues: {
-          cityId: cityId,
+          name: cityToDelete.name,
+          state: cityToDelete.state,
+          country: cityToDelete.country,
           deletedBy: session.user.username
         }
       }

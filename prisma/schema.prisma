@@ -22,7 +22,7 @@ model City {
   updatedAt DateTime @updatedAt
 
   // Relations
-  clients Client[]
+  clients Client[] @relation("CityClients")
 
   @@map("cities")
 }
@@ -65,8 +65,8 @@ model Client {
   email         String?
   phone         String
   address       String
-  cityId        String // Add this field
-  city          City       @relation(fields: [cityId], references: [id]) // Add this relation
+  cityId        String
+  city          City       @relation("CityClients", fields: [cityId], references: [id])
   state         String
   pincode       String
   gstNumber     String?
@@ -643,4 +643,50 @@ model Setting {
   updatedAt DateTime @updatedAt
 
   @@map("settings")
+}
+
+
+// Add these to your schema.prisma if you want full functionality
+
+model ClientGroup {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  type        String   @default("CLIENT_GROUP")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations would need a junction table
+  @@map("client_groups")
+}
+
+model Replacement {
+  id              String   @id @default(cuid())
+  clientId        String
+  oldPrinterId    String
+  newPrinterId    String
+  replacementDate DateTime
+  reason          String
+  technicianName  String
+  notes           String?
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  
+  @@map("replacements")  
+}
+
+model Termination {
+  id                String   @id @default(cuid())
+  terminationNumber String   @unique
+  clientId          String
+  terminationDate   DateTime
+  effectiveDate     DateTime
+  reason            String
+  refundAmount      Decimal  @db.Decimal(10, 2)
+  notes             String?
+  status            String   @default("PENDING")
+  processedBy       String
+  createdAt         DateTime @default(now())
+  
+  @@map("terminations")
 }
