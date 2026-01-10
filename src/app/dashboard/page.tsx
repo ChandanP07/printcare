@@ -10,7 +10,7 @@ import { QuickActionButton } from './components/QuickActionButton'
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
-  
+
   if (!session) {
     return <div>Access denied</div>
   }
@@ -96,12 +96,6 @@ export default async function DashboardPage() {
       href: '/dashboard/orders'
     },
     {
-      name: 'Monthly Revenue',
-      value: `₹${monthlyRevenue._sum.totalAmount?.toLocaleString() || '0'}`,
-      color: 'bg-emerald-500',
-      href: '/dashboard/billing'
-    },
-    {
       name: 'Low Stock Items',
       value: lowStockCartridges,
       color: 'bg-orange-500',
@@ -160,10 +154,51 @@ export default async function DashboardPage() {
               color="bg-red-500 hover:bg-red-600"
             />
             <QuickActionButton
+              title="Chalan/Bills"
+              href="/dashboard/chalan"
+              color="bg-indigo-500 hover:bg-indigo-600"
+            />
+            <QuickActionButton
               title="View Reports"
               href="/dashboard/mis"
               color="bg-purple-500 hover:bg-purple-600"
             />
+            <QuickActionButton
+              title="Pending Work"
+              href="/dashboard/pending-work"
+              color="bg-purple-500 hover:bg-purple-600"
+            />
+            <QuickActionButton
+              title="New Complaint"
+              href="/dashboard/complaints/new"
+              color="bg-red-500 hover:bg-red-600"
+            />
+            <QuickActionButton
+              title="New Order"
+              href="/dashboard/new"
+              color="bg-green-500 hover:bg-green-600"
+            />
+            <QuickActionButton
+              title="Marketing"
+              href="/dashboard/marketing"
+              color="bg-indigo-500 hover:bg-indigo-600"
+            />
+            <QuickActionButton
+              title="Complaints"
+              href="/dashboard/complaints"
+              color="bg-red-500 hover:bg-red-600"
+            />
+            <QuickActionButton
+              title="Dispatch"
+              href="/dashboard/dispatch"
+              color="bg-teal-500 hover:bg-teal-600"
+            />
+            <QuickActionButton
+              title="Printers"
+              href="/dashboard/printers"
+              color="bg-purple-500 hover:bg-purple-600"
+            />
+
           </div>
         </div>
       </div>

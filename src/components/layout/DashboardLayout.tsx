@@ -1,16 +1,16 @@
 // components/layout/DashboardLayout.tsx
 'use client'
 
-import { useState ,useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
-import { 
-  Home, 
-  Settings, 
-  BarChart3, 
-  Users, 
-  Printer, 
-  Phone, 
-  Truck, 
+import {
+  Home,
+  Settings,
+  BarChart3,
+  Users,
+  Printer,
+  Phone,
+  Truck,
   Receipt,
   TrendingUp,
   FileText,
@@ -25,7 +25,7 @@ import { usePathname } from 'next/navigation'
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  currentDate?: string; 
+  currentDate?: string;
 }
 
 interface NavigationItem {
@@ -38,15 +38,15 @@ const navigation: NavigationItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Admin', href: '/dashboard/admin', icon: Settings },
   { name: 'MIS Reports', href: '/dashboard/mis', icon: BarChart3 },
+  { name: 'Chalan/Bills', href: '/dashboard/chalan', icon: FileText },
   { name: 'Clients', href: '/dashboard/clients', icon: Users },
   { name: 'Printers', href: '/dashboard/printers', icon: Printer },
   { name: 'Complaints', href: '/dashboard/complaints', icon: Phone },
   { name: 'Dispatch', href: '/dashboard/dispatch', icon: Truck },
-  { name: 'Billing', href: '/dashboard/billing', icon: Receipt },
   { name: 'Marketing', href: '/dashboard/marketing', icon: TrendingUp },
   { name: 'New Order', href: '/dashboard/orders/new', icon: FileText },
   { name: 'New Complaint', href: '/dashboard/complaints/new', icon: AlertCircle },
-  { name: 'Pending Work', href: '/dashboard/pending', icon: Clock },
+  { name: 'Pending Work', href: '/dashboard/pending-work', icon: Clock },
 ]
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
@@ -161,10 +161,10 @@ interface SidebarContentProps {
   onLogout: () => void
 }
 
-function SidebarContent({ 
-  navigation, 
-  pathname, 
-  onLogout 
+function SidebarContent({
+  navigation,
+  pathname,
+  onLogout
 }: SidebarContentProps) {
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-white border-r border-gray-200">
@@ -176,21 +176,19 @@ function SidebarContent({
           {navigation.map((item: NavigationItem) => {
             const Icon = item.icon
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
-            
+
             return (
               <Link
                 key={item.name}
                 href={item.href}
-                className={`group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
-                  isActive
+                className={`group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${isActive
                     ? 'bg-indigo-100 text-indigo-900 border-r-2 border-indigo-600'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                }`}
+                  }`}
               >
                 <Icon
-                  className={`mr-3 h-5 w-5 transition-colors ${
-                    isActive ? 'text-indigo-600' : 'text-gray-400 group-hover:text-gray-500'
-                  }`}
+                  className={`mr-3 h-5 w-5 transition-colors ${isActive ? 'text-indigo-600' : 'text-gray-400 group-hover:text-gray-500'
+                    }`}
                 />
                 {item.name}
               </Link>

@@ -289,6 +289,20 @@ model Order {
   priority     OrderPriority @default(NORMAL)
   notes        String?
 
+  clientName          String
+  state               String
+  city                String
+  branch              String
+  contactPerson       String
+  contactNumber       String
+  orderType           String
+  printerModel        String
+  type                String   // BLACK or COLOR
+  cartridgeModelType  String
+  quantity            Int
+  poNumber            String?
+  comments            String?
+
   totalAmount Decimal? @db.Decimal(12, 2)
 
   createdAt   DateTime @default(now())
@@ -501,11 +515,22 @@ model Complaint {
   complaintNumber String @unique
   clientId        String
   client          Client @relation(fields: [clientId], references: [id])
+  clientName      String
 
   title       String
   description String
   priority    ComplaintPriority @default(MEDIUM)
   status      ComplaintStatus   @default(OPEN)
+  state       String
+  city        String
+  location        String
+  contactPerson   String
+  contactNumber   String
+  printerModel    String
+  serialNumber    String
+  printerProblem  String
+  comments        String
+  createdBy       String
   category    ComplaintCategory
 
   reportedDate DateTime @default(now())
@@ -689,4 +714,29 @@ model Termination {
   createdAt         DateTime @default(now())
   
   @@map("terminations")
+}
+
+model Partner {
+  id              Int            @id @default(autoincrement())
+  name            String
+  contactPerson   String
+  contactNumber   String
+  email           String
+  pendingWork     PendingWork[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model PendingWork {
+  id              Int      @id @default(autoincrement())
+  partnerId       Int
+  partner         Partner  @relation(fields: [partnerId], references: [id])
+  workType        String
+  description     String
+  assignedDate    DateTime
+  dueDate         DateTime
+  status          String   @default("PENDING")
+  priority        String   @default("MEDIUM")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
