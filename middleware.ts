@@ -14,7 +14,7 @@ export default withAuth(
 
     // Check if user is trying to access manager routes
     if (pathname.startsWith('/dashboard/mis') && !['ADMIN', 'MANAGER'].includes(token?.role as string)) {
-      return NextResponse.rewrite(new URL('/dashboard/unauthorized', req.url))
+      return NextResponse.redirect(new URL('/dashboard/unauthorized', req.url))
     }
 
     return NextResponse.next()
